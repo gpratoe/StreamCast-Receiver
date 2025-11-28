@@ -582,10 +582,10 @@ sub PlayStreamWithData(streamData as object)
         else if Instr(1, urlLower, ".mp4") > 0
             videoContent.streamFormat = "mp4"
         else if Instr(1, urlLower, ".mkv") > 0
-            videoContent.streamFormat = "mp4"  ' Try MP4 for MKV files
-            print "MKV file detected from URL - attempting to play as MP4 container"
+        ' Detected MKV URL -- will try to play as mkv
+            videoContent.streamFormat = "mkv"
         else
-            videoContent.streamFormat = "hls"  ' Prefer HLS for adaptive streaming
+            videoContent.streamFormat = ""  ' Let roku handle the format
         end if
     end if
     
@@ -673,12 +673,9 @@ sub onVideoStateChange(event as object)
             print "  - Title: " + m.videoPlayer.content.title
             
             ' Provide specific error message based on format
-            if videoFormat = "mkv" and Instr(1, LCase(videoUrl), ".mkv") > 0
-                errorMessage = "MKV codecs not supported - video needs H.264/AAC codecs"
-            else if videoFormat = "mp4" and Instr(1, LCase(videoUrl), ".mkv") > 0
-                errorMessage = "MKV codecs not supported - video needs H.264/AAC codecs"
-            else if videoFormat = "hls" and Instr(1, LCase(videoUrl), ".mkv") > 0
-                errorMessage = "MKV codecs not supported - video needs H.264/AAC codecs"
+            if videoFormat <> "mkv" and Instr(1, LCase(videoUrl), ".mkv") > 0
+                print " DEBUG: MKV file with non-MKV format detected. This shouldn't be happening check you're not forcing different formats."
+                errorMessage = "MKV codecs not supported - try another stream"
             else if Instr(1, videoUrl, "127.0.0.1") > 0 or Instr(1, videoUrl, "localhost") > 0
                 errorMessage = "Local server URL - check network connectivity"
             else
